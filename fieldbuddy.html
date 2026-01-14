@@ -1,0 +1,1274 @@
+# Field-Buddy
+A Multilingual Crop Information Platform | Student Project 🌱
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Buddy - Maharashtra Crop Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+            min-height: 100vh;
+            color: #2d5016;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7cb342 0%, #8bc34a 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(124, 179, 66, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .language-toggle {
+            margin: 20px;
+            text-align: center;
+        }
+
+        .lang-btn {
+            background: #81c784;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            background: #66bb6a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 187, 106, 0.4);
+        }
+
+        .region-selector {
+            margin: 20px;
+            text-align: center;
+        }
+
+        .region-btn {
+            background: #a5d6a7;
+            color: #2d5016;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .region-btn:hover, .region-btn.active {
+            background: #81c784;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .crops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .crop-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(124, 179, 66, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(124, 179, 66, 0.25);
+            border-color: #81c784;
+        }
+
+        .crop-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .crop-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .crop-season {
+            background: #e8f5e8;
+            padding: 8px 12px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #7cb342 0%, #8bc34a 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .close:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fdf8;
+            border-radius: 12px;
+            border-left: 4px solid #81c784;
+        }
+
+        .detail-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d5016;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-title::before {
+            content: "🌱";
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .detail-content {
+            line-height: 1.6;
+            color: #4a4a4a;
+        }
+
+        .season-badge {
+            display: inline-block;
+            background: #81c784;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin: 2px;
+        }
+
+        .fertilizer-type {
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+
+        .machinery-item {
+            background: #f0f8f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 3px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .crops-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                padding: 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌾 Field Buddy</h1>
+        <p>Maharashtra Crop Information Guide</p>
+    </div>
+
+    <div class="language-toggle">
+        <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+        <button class="lang-btn" onclick="setLanguage('hi')">हिंदी</button>
+        <button class="lang-btn" onclick="setLanguage('mr')">मराठी</button>
+    </div>
+
+    <div class="region-selector">
+        <button class="region-btn active" onclick="filterByRegion('all')">All Regions</button>
+        <button class="region-btn" onclick="filterByRegion('western')">Western Maharashtra</button>
+        <button class="region-btn" onclick="filterByRegion('vidarbha')">Vidarbha</button>
+        <button class="region-btn" onclick="filterByRegion('marathwada')">Marathwada</button>
+        <button class="region-btn" onclick="filterByRegion('konkan')">Konkan</button>
+    </div>
+
+    <div class="crops-grid" id="cropsGrid">
+        <!-- Crops will be populated by JavaScript -->
+    </div>
+
+    <!-- Modal -->
+    <div id="cropModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2 id="modalTitle">Crop Details</h2>
+                <div id="modalIcon" style="font-size: 3rem; margin-top: 10px;"></div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'en';
+        let currentRegion = 'all';
+
+        const cropData = {
+            rice: {
+                icon: '🍚',
+                regions: ['konkan', 'western', 'vidarbha'],
+                names: {
+                    en: 'Rice (Multiple Varieties)',
+                    hi: 'चावल (विभिन्न किस्में)',
+                    mr: 'तांदूळ (विविध जाती)'
+                },
+                season: {
+                    en: 'Monsoon Crop',
+                    hi: 'खरीफ फसल',
+                    mr: 'खरीप पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Transplant during June-July after monsoon onset. Popular varieties: Basmati, Kolam, Indrayani, Ambemohar. Nursery preparation 25-30 days before transplanting.',
+                        growing: '120-150 days to harvest depending on variety. Requires flooded fields with clay or clay-loam soil. Water depth: 2-5cm during growth.',
+                        spacing: 'Row spacing: 20cm x 15cm for transplanting. SRI method: 25cm x 25cm. Nursery: 40-50g seeds per sq.m.',
+                        organic: 'FYM 12-15 tons/hectare, Green manure crops like Dhaincha, Azolla cultivation in fields',
+                        inorganic: 'NPK 100:50:50 kg/ha. Apply nitrogen in 3 splits: basal, tillering, and panicle initiation',
+                        machinery: 'Paddy transplanter, Combine harvester, Puddler, Rice mill, Thresher'
+                    },
+                    hi: {
+                        planting: 'मानसून शुरू होने के बाद जून-जुलाई में रोपाई। लोकप्रिय किस्में: बासमती, कोलम, इंद्रायणी, आंबेमोहर। रोपाई से 25-30 दिन पहले नर्सरी तैयार करें।',
+                        growing: 'किस्म के अनुसार कटाई में 120-150 दिन। मिट्टी या दोमट मिट्टी के साथ जलभराव वाले खेत चाहिए। पानी की गहराई: वृद्धि के दौरान 2-5सेमी।',
+                        spacing: 'रोपाई के लिए कतार की दूरी: 20सेमी x 15सेमी। SRI विधि: 25सेमी x 25सेमी। नर्सरी: 40-50ग्राम बीज प्रति वर्ग मीटर।',
+                        organic: 'गोबर खाद 12-15 टन/हेक्टेयर, ढैंचा जैसी हरी खाद फसलें, खेतों में अजोला की खेती',
+                        inorganic: 'NPK 100:50:50 किग्रा/हे। नाइट्रोजन 3 बार में दें: बेसल, कल्ले निकलते समय, और बाली निकलते समय',
+                        machinery: 'धान रोपाई यंत्र, कंबाइन हार्वेस्टर, पडलर, राइस मिल, थ्रेशर'
+                    },
+                    mr: {
+                        planting: 'पावसाळा सुरू झाल्यानंतर जून-जुलै मध्ये लावणी. लोकप्रिय जाती: बासमती, कोलम, इंद्रायणी, आंबेमोहर. लावणीच्या 25-30 दिवस आधी रोपवाटिका तयार करा.',
+                        growing: 'जातीनुसार कापणीस 120-150 दिवस. चिकट किंवा दोमट मातीसह पाणी भरलेली शेते आवश्यक. पाण्याची खोली: वाढीच्या काळात 2-5सेमी.',
+                        spacing: 'लावणीसाठी ओळींचे अंतर: 20सेमी x 15सेमी. SRI पद्धत: 25सेमी x 25सेमी. रोपवाटिका: 40-50ग्राम बियाणे प्रति चौ.मी.',
+                        organic: 'शेणखत 12-15 टन/हेक्टर, शेवगा सारख्या हिरव्या खताच्या पिकं, शेतात अझोला लागवड',
+                        inorganic: 'NPK 100:50:50 किग्रा/हे. नायट्रोजन 3 वेळा द्या: पायाभूत, फांद्या येताना, आणि बाळी येताना',
+                        machinery: 'भात लावणी यंत्र, कंबाईन हार्वेस्टर, पडलर, तांदूळ गिरणी, मळणी यंत्र'
+                    }
+                }
+            },
+            orange: {
+                icon: '🍊',
+                regions: ['western', 'vidarbha'],
+                names: {
+                    en: 'Orange',
+                    hi: 'संतरा',
+                    mr: 'संत्री'
+                },
+                season: {
+                    en: 'Winter Planting',
+                    hi: 'शीत ऋतु रोपण',
+                    mr: 'हिवाळी लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during June-July (monsoon). Best planted as grafted saplings.',
+                        growing: '3-4 years to fruit bearing. Requires well-drained black cotton soil.',
+                        spacing: 'Plant spacing: 6m x 6m. Layout: Square system preferred.',
+                        organic: 'Cow dung manure 25-30 kg/tree, Neem cake 2-3 kg/tree',
+                        inorganic: 'NPK 19:19:19 @ 500g/tree, Urea 200g/tree during flowering',
+                        machinery: 'Tractor, Sprayer, Pruning shears, Harvesting baskets'
+                    },
+                    hi: {
+                        planting: 'जून-जुलाई (मानसून) में रोपण। कलमी पौधे लगाना सबसे अच्छा।',
+                        growing: 'फल आने में 3-4 साल। अच्छी जल निकासी वाली काली मिट्टी चाहिए।',
+                        spacing: 'पौधों की दूरी: 6मी x 6मी। वर्गाकार प्रणाली बेहतर।',
+                        organic: 'गोबर खाद 25-30 किग्रा/पेड़, नीम खली 2-3 किग्रा/पेड़',
+                        inorganic: 'NPK 19:19:19 @ 500ग्राम/पेड़, यूरिया 200ग्राम/पेड़ फूल आने पर',
+                        machinery: 'ट्रैक्टर, स्प्रेयर, कटाई कैंची, तुड़ाई टोकरी'
+                    },
+                    mr: {
+                        planting: 'जून-जुलै (पावसाळा) मध्ये लागवड. कलमी रोपे लावणे चांगले.',
+                        growing: 'फळ येण्यास 3-4 वर्षे. चांगला निचरा असलेली काळी माती आवश्यक.',
+                        spacing: 'रोपांचे अंतर: 6मी x 6मी. चौरस पद्धत चांगली.',
+                        organic: 'शेणखत 25-30 किग्रा/झाड, कडुलिंबाची खळी 2-3 किग्रा/झाड',
+                        inorganic: 'NPK 19:19:19 @ 500ग्राम/झाड, युरिया 200ग्राम/झाड फुलांच्या वेळी',
+                        machinery: 'ट्रॅक्टर, फवारणी यंत्र, छाटणी कात्री, तोडणी टोपली'
+                    }
+                }
+            },
+            soybean: {
+                icon: '🟤',
+                regions: ['western', 'marathwada', 'vidarbha'],
+                names: {
+                    en: 'Soybean',
+                    hi: 'सोयाबीन',
+                    mr: 'सोयाबीन'
+                },
+                season: {
+                    en: 'Monsoon Crop',
+                    hi: 'खरीफ फसल',
+                    mr: 'खरीप पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Sow during June-July with first monsoon rains. Direct seeding preferred.',
+                        growing: '90-120 days to harvest. Thrives in well-drained loamy soil with pH 6.0-7.0.',
+                        spacing: 'Row spacing: 30-45cm, Plant spacing: 5-7cm. Layout: Line sowing.',
+                        organic: 'FYM 5-7 tons/hectare, Vermicompost 2-3 tons/hectare',
+                        inorganic: 'DAP 100kg/ha, Muriate of Potash 50kg/ha, Urea 50kg/ha',
+                        machinery: 'Seed drill, Cultivator, Harvester, Thresher'
+                    },
+                    hi: {
+                        planting: 'जून-जुलाई में पहली बारिश के साथ बुआई। सीधी बुआई बेहतर।',
+                        growing: 'कटाई में 90-120 दिन। pH 6.0-7.0 वाली दोमट मिट्टी अच्छी।',
+                        spacing: 'कतार की दूरी: 30-45सेमी, पौधों की दूरी: 5-7सेमी। कतार में बुआई।',
+                        organic: 'गोबर खाद 5-7 टन/हेक्टेयर, वर्मी कम्पोस्ट 2-3 टन/हेक्टेयर',
+                        inorganic: 'DAP 100किग्रा/हे, पोटाश 50किग्रा/हे, यूरिया 50किग्रा/हे',
+                        machinery: 'सीड ड्रिल, कल्टीवेटर, हार्वेस्टर, थ्रेशर'
+                    },
+                    mr: {
+                        planting: 'जून-जुलै मध्ये पहिल्या पावसाबरोबर पेरणी. थेट पेरणी चांगली.',
+                        growing: 'कापणीस 90-120 दिवस. pH 6.0-7.0 असलेली दोमट माती चांगली.',
+                        spacing: 'ओळींचे अंतर: 30-45सेमी, रोपांचे अंतर: 5-7सेमी. ओळीत पेरणी.',
+                        organic: 'शेणखत 5-7 टन/हेक्टर, कृमिखत 2-3 टन/हेक्टर',
+                        inorganic: 'DAP 100किग्रा/हे, पोटॅश 50किग्रा/हे, युरिया 50किग्रा/हे',
+                        machinery: 'सीड ड्रिल, कल्टिव्हेटर, हार्वेस्टर, मळणी यंत्र'
+                    }
+                }
+            },
+            wheat: {
+                icon: '🌾',
+                regions: ['western', 'marathwada', 'vidarbha'],
+                names: {
+                    en: 'Wheat',
+                    hi: 'गेहूं',
+                    mr: 'गहू'
+                },
+                season: {
+                    en: 'Winter Crop',
+                    hi: 'रबी फसल',
+                    mr: 'रब्बी पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Sow during November-December. Requires cool weather for growth.',
+                        growing: '120-150 days to harvest. Prefers well-drained loamy soil.',
+                        spacing: 'Row spacing: 20-23cm, Seed rate: 100-125kg/hectare.',
+                        organic: 'FYM 10-12 tons/hectare, Compost 5-6 tons/hectare',
+                        inorganic: 'NPK 120:60:40 kg/ha, Apply in 2-3 splits',
+                        machinery: 'Seed drill, Combine harvester, Rotavator, Disc harrow'
+                    },
+                    hi: {
+                        planting: 'नवंबर-दिसंबर में बुआई। ठंडे मौसम की जरूरत।',
+                        growing: 'कटाई में 120-150 दिन। दोमट मिट्टी अच्छी।',
+                        spacing: 'कतार की दूरी: 20-23सेमी, बीज दर: 100-125किग्रा/हेक्टेयर।',
+                        organic: 'गोबर खाद 10-12 टन/हेक्टेयर, कम्पोस्ट 5-6 टन/हेक्टेयर',
+                        inorganic: 'NPK 120:60:40 किग्रा/हे, 2-3 बार में दें',
+                        machinery: 'सीड ड्रिल, कंबाइन हार्वेस्टर, रोटावेटर, डिस्क हैरो'
+                    },
+                    mr: {
+                        planting: 'नोव्हेंबर-डिसेंबर मध्ये पेरणी. थंड हवामान आवश्यक.',
+                        growing: 'कापणीस 120-150 दिवस. दोमट माती चांगली.',
+                        spacing: 'ओळींचे अंतर: 20-23सेमी, बियाणे दर: 100-125किग्रा/हेक्टर.',
+                        organic: 'शेणखत 10-12 टन/हेक्टर, कंपोस्ट 5-6 टन/हेक्टर',
+                        inorganic: 'NPK 120:60:40 किग्रा/हे, 2-3 वेळा द्या',
+                        machinery: 'सीड ड्रिल, कंबाईन हार्वेस्टर, रोटावेटर, डिस्क हॅरो'
+                    }
+                }
+            },
+            chickpea: {
+                icon: '🟡',
+                regions: ['marathwada', 'vidarbha'],
+                names: {
+                    en: 'Chickpea',
+                    hi: 'चना',
+                    mr: 'हरभरा'
+                },
+                season: {
+                    en: 'Winter Crop',
+                    hi: 'रबी फसल',
+                    mr: 'रब्बी पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Sow during October-November. Avoid waterlogged conditions.',
+                        growing: '90-120 days to harvest. Grows well in black cotton soil.',
+                        spacing: 'Row spacing: 30cm, Plant spacing: 10cm. Seed rate: 75-100kg/ha.',
+                        organic: 'FYM 5-6 tons/hectare, Rhizobium culture for seed treatment',
+                        inorganic: 'DAP 100kg/ha at sowing, Urea 25kg/ha at flowering',
+                        machinery: 'Seed drill, Cultivator, Manual harvesting tools'
+                    },
+                    hi: {
+                        planting: 'अक्टूबर-नवंबर में बुआई। जल भराव से बचें।',
+                        growing: 'कटाई में 90-120 दिन। काली मिट्टी में अच्छी होती है।',
+                        spacing: 'कतार की दूरी: 30सेमी, पौधों की दूरी: 10सेमी। बीज दर: 75-100किग्रा/हे।',
+                        organic: 'गोबर खाद 5-6 टन/हेक्टेयर, राइजोबियम कल्चर से बीज उपचार',
+                        inorganic: 'DAP 100किग्रा/हे बुआई पर, यूरिया 25किग्रा/हे फूल आने पर',
+                        machinery: 'सीड ड्रिल, कल्टीवेटर, हाथ से कटाई के औजार'
+                    },
+                    mr: {
+                        planting: 'ऑक्टोबर-नोव्हेंबर मध्ये पेरणी. पाणी साचू नये.',
+                        growing: 'कापणीस 90-120 दिवस. काळ्या मातीत चांगले होते.',
+                        spacing: 'ओळींचे अंतर: 30सेमी, रोपांचे अंतर: 10सेमी. बियाणे दर: 75-100किग्रा/हे.',
+                        organic: 'शेणखत 5-6 टन/हेक्टर, रायझोबियम कल्चरने बियाणे उपचार',
+                        inorganic: 'DAP 100किग्रा/हे पेरणीवेळी, युरिया 25किग्रा/हे फुलांच्या वेळी',
+                        machinery: 'सीड ड्रिल, कल्टिव्हेटर, हाताने कापणीची साधने'
+                    }
+                }
+            },
+            sugarcane: {
+                icon: '🎋',
+                regions: ['western', 'marathwada'],
+                names: {
+                    en: 'Sugarcane',
+                    hi: 'गन्ना',
+                    mr: 'ऊस'
+                },
+                season: {
+                    en: 'Year-round planting',
+                    hi: 'साल भर रोपण',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during February-March or October-November. Use healthy setts.',
+                        growing: '12-18 months to harvest. Requires deep, fertile, well-drained soil.',
+                        spacing: 'Row spacing: 90-120cm, Sett spacing: 30cm. Furrow and ridge method.',
+                        organic: 'FYM 25-30 tons/hectare, Press mud 10-15 tons/hectare',
+                        inorganic: 'NPK 280:90:90 kg/ha in 3-4 splits throughout crop cycle',
+                        machinery: 'Sugarcane planter, Harvester, Irrigation equipment, Tractor'
+                    },
+                    hi: {
+                        planting: 'फरवरी-मार्च या अक्टूबर-नवंबर में रोपण। स्वस्थ गांठें उपयोग करें।',
+                        growing: 'कटाई में 12-18 महीने। गहरी, उपजाऊ मिट्टी चाहिए।',
+                        spacing: 'कतार की दूरी: 90-120सेमी, गांठों की दूरी: 30सेमी। नाली-मेड़ विधि।',
+                        organic: 'गोबर खाद 25-30 टन/हेक्टेयर, प्रेस मड 10-15 टन/हेक्टेयर',
+                        inorganic: 'NPK 280:90:90 किग्रा/हे फसल चक्र में 3-4 बार',
+                        machinery: 'गन्ना रोपण यंत्र, हार्वेस्टर, सिंचाई उपकरण, ट्रैक्टर'
+                    },
+                    mr: {
+                        planting: 'फेब्रुवारी-मार्च किंवा ऑक्टोबर-नोव्हेंबर मध्ये लागवड. निरोगी कळ्या वापरा.',
+                        growing: 'कापणीस 12-18 महिने. खोल, सुपीक माती आवश्यक.',
+                        spacing: 'ओळींचे अंतर: 90-120सेमी, कळ्यांचे अंतर: 30सेमी. चर-उंच पद्धत.',
+                        organic: 'शेणखत 25-30 टन/हेक्टर, प्रेस मड 10-15 टन/हेक्टर',
+                        inorganic: 'NPK 280:90:90 किग्रा/हे पीक चक्रात 3-4 वेळा',
+                        machinery: 'ऊस लागवड यंत्र, हार्वेस्टर, सिंचन उपकरणे, ट्रॅक्टर'
+                    }
+                }
+            },
+            maize: {
+                icon: '🌽',
+                regions: ['western', 'marathwada', 'vidarbha'],
+                names: {
+                    en: 'Maize',
+                    hi: 'मक्का',
+                    mr: 'मका'
+                },
+                season: {
+                    en: 'Monsoon & Winter',
+                    hi: 'खरीफ और रबी',
+                    mr: 'खरीप आणि रब्बी'
+                },
+                details: {
+                    en: {
+                        planting: 'Kharif: June-July, Rabi: November-December. Direct seeding preferred.',
+                        growing: '90-110 days to harvest. Grows well in well-drained loamy soil.',
+                        spacing: 'Row spacing: 60cm, Plant spacing: 20cm. Ridge and furrow method.',
+                        organic: 'FYM 10-12 tons/hectare, Compost 5-6 tons/hectare',
+                        inorganic: 'NPK 120:60:40 kg/ha, Apply nitrogen in 2-3 splits',
+                        machinery: 'Maize planter, Cultivator, Harvester, Sheller'
+                    },
+                    hi: {
+                        planting: 'खरीफ: जून-जुलाई, रबी: नवंबर-दिसंबर। सीधी बुआई बेहतर।',
+                        growing: 'कटाई में 90-110 दिन। दोमट मिट्टी में अच्छी होती है।',
+                        spacing: 'कतार की दूरी: 60सेमी, पौधों की दूरी: 20सेमी। मेड़-नाली विधि।',
+                        organic: 'गोबर खाद 10-12 टन/हेक्टेयर, कम्पोस्ट 5-6 टन/हेक्टेयर',
+                        inorganic: 'NPK 120:60:40 किग्रा/हे, नाइट्रोजन 2-3 बार में दें',
+                        machinery: 'मक्का बुआई यंत्र, कल्टीवेटर, हार्वेस्टर, दानेदार यंत्र'
+                    },
+                    mr: {
+                        planting: 'खरीप: जून-जुलै, रब्बी: नोव्हेंबर-डिसेंबर. थेट पेरणी चांगली.',
+                        growing: 'कापणीस 90-110 दिवस. दोमट मातीत चांगले होते.',
+                        spacing: 'ओळींचे अंतर: 60सेमी, रोपांचे अंतर: 20सेमी. उंच-चर पद्धत.',
+                        organic: 'शेणखत 10-12 टन/हेक्टर, कंपोस्ट 5-6 टन/हेक्टर',
+                        inorganic: 'NPK 120:60:40 किग्रा/हे, नायट्रोजन 2-3 वेळा द्या',
+                        machinery: 'मका पेरणी यंत्र, कल्टिव्हेटर, हार्वेस्टर, दाणे काढणी यंत्र'
+                    }
+                }
+            },
+            groundnut: {
+                icon: '🥜',
+                regions: ['western', 'marathwada', 'vidarbha'],
+                names: {
+                    en: 'Groundnut',
+                    hi: 'मूंगफली',
+                    mr: 'भुईमूग'
+                },
+                season: {
+                    en: 'Monsoon Crop',
+                    hi: 'खरीफ फसल',
+                    mr: 'खरीप पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Sow during June-July with onset of monsoon. Use treated seeds.',
+                        growing: '100-120 days to harvest. Prefers well-drained sandy loam soil.',
+                        spacing: 'Row spacing: 30cm, Plant spacing: 10cm. Flat bed method.',
+                        organic: 'FYM 5-7 tons/hectare, Gypsum 250kg/hectare for pod filling',
+                        inorganic: 'NPK 25:50:75 kg/ha, Apply gypsum at flowering stage',
+                        machinery: 'Groundnut planter, Cultivator, Digger, Decorticator'
+                    },
+                    hi: {
+                        planting: 'जून-जुलाई में मानसून के साथ बुआई। उपचारित बीज उपयोग करें।',
+                        growing: 'कटाई में 100-120 दिन। बलुई दोमट मिट्टी अच्छी।',
+                        spacing: 'कतार की दूरी: 30सेमी, पौधों की दूरी: 10सेमी। समतल क्यारी विधि।',
+                        organic: 'गोबर खाद 5-7 टन/हेक्टेयर, जिप्सम 250किग्रा/हेक्टेयर फली भरने के लिए',
+                        inorganic: 'NPK 25:50:75 किग्रा/हे, फूल आने पर जिप्सम दें',
+                        machinery: 'मूंगफली बुआई यंत्र, कल्टीवेटर, खुदाई यंत्र, छिलका उतारने का यंत्र'
+                    },
+                    mr: {
+                        planting: 'जून-जुलै मध्ये पावसाळ्याबरोबर पेरणी. उपचारित बियाणे वापरा.',
+                        growing: 'कापणीस 100-120 दिवस. वालुकामय दोमट माती चांगली.',
+                        spacing: 'ओळींचे अंतर: 30सेमी, रोपांचे अंतर: 10सेमी. सपाट पट्टी पद्धत.',
+                        organic: 'शेणखत 5-7 टन/हेक्टर, जिप्सम 250किग्रा/हेक्टर शेंग भरण्यासाठी',
+                        inorganic: 'NPK 25:50:75 किग्रा/हे, फुलांच्या वेळी जिप्सम द्या',
+                        machinery: 'भुईमूग पेरणी यंत्र, कल्टिव्हेटर, खोदणी यंत्र, सालणी यंत्र'
+                    }
+                }
+            },
+            jowar: {
+                icon: '🌾',
+                regions: ['marathwada', 'vidarbha'],
+                names: {
+                    en: 'Sorghum (Jowar)',
+                    hi: 'ज्वार',
+                    mr: 'ज्वार'
+                },
+                season: {
+                    en: 'Monsoon & Winter',
+                    hi: 'खरीफ और रबी',
+                    mr: 'खरीप आणि रब्बी'
+                },
+                details: {
+                    en: {
+                        planting: 'Kharif: June-July, Rabi: October-November. Drought tolerant crop.',
+                        growing: '100-120 days to harvest. Grows well in black cotton soil.',
+                        spacing: 'Row spacing: 45cm, Plant spacing: 15cm. Line sowing preferred.',
+                        organic: 'FYM 8-10 tons/hectare, Compost 4-5 tons/hectare',
+                        inorganic: 'NPK 80:40:40 kg/ha, Apply nitrogen in 2 splits',
+                        machinery: 'Seed drill, Cultivator, Harvester, Thresher'
+                    },
+                    hi: {
+                        planting: 'खरीफ: जून-जुलाई, रबी: अक्टूबर-नवंबर। सूखा सहनशील फसल।',
+                        growing: 'कटाई में 100-120 दिन। काली मिट्टी में अच्छी होती है।',
+                        spacing: 'कतार की दूरी: 45सेमी, पौधों की दूरी: 15सेमी। कतार में बुआई बेहतर।',
+                        organic: 'गोबर खाद 8-10 टन/हेक्टेयर, कम्पोस्ट 4-5 टन/हेक्टेयर',
+                        inorganic: 'NPK 80:40:40 किग्रा/हे, नाइट्रोजन 2 बार में दें',
+                        machinery: 'सीड ड्रिल, कल्टीवेटर, हार्वेस्टर, थ्रेशर'
+                    },
+                    mr: {
+                        planting: 'खरीप: जून-जुलै, रब्बी: ऑक्टोबर-नोव्हेंबर. दुष्काळ सहनशील पीक.',
+                        growing: 'कापणीस 100-120 दिवस. काळ्या मातीत चांगले होते.',
+                        spacing: 'ओळींचे अंतर: 45सेमी, रोपांचे अंतर: 15सेमी. ओळीत पेरणी चांगली.',
+                        organic: 'शेणखत 8-10 टन/हेक्टर, कंपोस्ट 4-5 टन/हेक्टर',
+                        inorganic: 'NPK 80:40:40 किग्रा/हे, नायट्रोजन 2 वेळा द्या',
+                        machinery: 'सीड ड्रिल, कल्टिव्हेटर, हार्वेस्टर, मळणी यंत्र'
+                    }
+                }
+            },
+            turmeric: {
+                icon: '🟡',
+                regions: ['western', 'konkan'],
+                names: {
+                    en: 'Turmeric',
+                    hi: 'हल्दी',
+                    mr: 'हळद'
+                },
+                season: {
+                    en: 'Monsoon Planting',
+                    hi: 'मानसून रोपण',
+                    mr: 'पावसाळी लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during May-June before monsoon. Use healthy rhizomes.',
+                        growing: '8-10 months to harvest. Requires well-drained loamy soil with organic matter.',
+                        spacing: 'Row spacing: 25-30cm, Plant spacing: 20-25cm. Ridge and furrow method.',
+                        organic: 'FYM 20-25 tons/hectare, Neem cake 1 ton/hectare',
+                        inorganic: 'NPK 60:30:120 kg/ha in 3-4 splits during growing season',
+                        machinery: 'Cultivator, Ridger, Manual planting tools, Harvesting equipment'
+                    },
+                    hi: {
+                        planting: 'मई-जून में मानसून से पहले रोपण। स्वस्थ प्रकंद उपयोग करें।',
+                        growing: 'कटाई में 8-10 महीने। जैविक पदार्थ युक्त दोमट मिट्टी चाहिए।',
+                        spacing: 'कतार की दूरी: 25-30सेमी, पौधों की दूरी: 20-25सेमी। मेड़-नाली विधि।',
+                        organic: 'गोबर खाद 20-25 टन/हेक्टेयर, नीम खली 1 टन/हेक्टेयर',
+                        inorganic: 'NPK 60:30:120 किग्रा/हे बढ़ते मौसम में 3-4 बार',
+                        machinery: 'कल्टीवेटर, मेड़ बनाने का यंत्र, हाथ से रोपण के औजार, कटाई उपकरण'
+                    },
+                    mr: {
+                        planting: 'मे-जून मध्ये पावसाळ्यापूर्वी लागवड. निरोगी कंद वापरा.',
+                        growing: 'कापणीस 8-10 महिने. सेंद्रिय पदार्थ असलेली दोमट माती आवश्यक.',
+                        spacing: 'ओळींचे अंतर: 25-30सेमी, रोपांचे अंतर: 20-25सेमी. उंच-चर पद्धत.',
+                        organic: 'शेणखत 20-25 टन/हेक्टर, कडुलिंबाची खळी 1 टन/हेक्टर',
+                        inorganic: 'NPK 60:30:120 किग्रा/हे वाढीच्या हंगामात 3-4 वेळा',
+                        machinery: 'कल्टिव्हेटर, उंच करणारे यंत्र, हाताने लागवडीची साधने, कापणी उपकरणे'
+                    }
+                }
+            },
+            grapes: {
+                icon: '🍇',
+                regions: ['western'],
+                names: {
+                    en: 'Grapes',
+                    hi: 'अंगूर',
+                    mr: 'द्राक्ष'
+                },
+                season: {
+                    en: 'Year-round cultivation',
+                    hi: 'साल भर खेती',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during February-March. Use grafted vines for better yield.',
+                        growing: '2-3 years to commercial production. Requires well-drained soil with good organic content.',
+                        spacing: 'Row spacing: 3m, Plant spacing: 1.5m. Trellis system essential.',
+                        organic: 'FYM 15-20 tons/hectare, Vermicompost 5 tons/hectare',
+                        inorganic: 'NPK 200:100:200 kg/ha applied in multiple doses',
+                        machinery: 'Trellis system, Pruning tools, Sprayer, Harvesting equipment'
+                    },
+                    hi: {
+                        planting: 'फरवरी-मार्च में रोपण। अच्छी पैदावार के लिए कलमी बेल उपयोग करें।',
+                        growing: 'व्यावसायिक उत्पादन में 2-3 साल। अच्छे जैविक तत्व वाली मिट्टी चाहिए।',
+                        spacing: 'कतार की दूरी: 3मी, पौधों की दूरी: 1.5मी। मचान प्रणाली आवश्यक।',
+                        organic: 'गोबर खाद 15-20 टन/हेक्टेयर, वर्मी कम्पोस्ट 5 टन/हेक्टेयर',
+                        inorganic: 'NPK 200:100:200 किग्रा/हे कई बार में दें',
+                        machinery: 'मचान प्रणाली, छंटाई के औजार, स्प्रेयर, तुड़ाई उपकरण'
+                    },
+                    mr: {
+                        planting: 'फेब्रुवारी-मार्च मध्ये लागवड. चांगल्या उत्पादनासाठी कलमी वेली वापरा.',
+                        growing: 'व्यावसायिक उत्पादनास 2-3 वर्षे. चांगले सेंद्रिय घटक असलेली माती आवश्यक.',
+                        spacing: 'ओळींचे अंतर: 3मी, रोपांचे अंतर: 1.5मी. मचान पद्धत आवश्यक.',
+                        organic: 'शेणखत 15-20 टन/हेक्टर, कृमिखत 5 टन/हेक्टर',
+                        inorganic: 'NPK 200:100:200 किग्रा/हे अनेक वेळा द्या',
+                        machinery: 'मचान पद्धत, छाटणी साधने, फवारणी यंत्र, तोडणी उपकरणे'
+                    }
+                }
+            },
+            pomegranate: {
+                icon: '🔴',
+                regions: ['western', 'marathwada'],
+                names: {
+                    en: 'Pomegranate',
+                    hi: 'अनार',
+                    mr: 'डाळिंब'
+                },
+                season: {
+                    en: 'Year-round planting',
+                    hi: 'साल भर रोपण',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Best planted during February-March or June-July. Use grafted saplings.',
+                        growing: '2-3 years to fruit bearing. Thrives in well-drained black soil.',
+                        spacing: 'Plant spacing: 4m x 4m or 5m x 3m. Square or rectangular system.',
+                        organic: 'FYM 20-25 kg/plant, Neem cake 2 kg/plant annually',
+                        inorganic: 'NPK 625:250:250 g/plant in young plants, increase with age',
+                        machinery: 'Drip irrigation, Pruning shears, Sprayer, Harvesting tools'
+                    },
+                    hi: {
+                        planting: 'फरवरी-मार्च या जून-जुलाई में रोपण सबसे अच्छा। कलमी पौधे उपयोग करें।',
+                        growing: 'फल आने में 2-3 साल। काली मिट्टी में अच्छी होती है।',
+                        spacing: 'पौधों की दूरी: 4मी x 4मी या 5मी x 3मी। वर्गाकार या आयताकार प्रणाली।',
+                        organic: 'गोबर खाद 20-25 किग्रा/पेड़, नीम खली 2 किग्रा/पेड़ सालाना',
+                        inorganic: 'NPK 625:250:250 ग्राम/पेड़ छोटे पौधों में, उम्र के साथ बढ़ाएं',
+                        machinery: 'ड्रिप सिंचाई, छंटाई कैंची, स्प्रेयर, तुड़ाई के औजार'
+                    },
+                    mr: {
+                        planting: 'फेब्रुवारी-मार्च किंवा जून-जुलै मध्ये लागवड चांगली. कलमी रोपे वापरा.',
+                        growing: 'फळ येण्यास 2-3 वर्षे. काळ्या मातीत चांगले होते.',
+                        spacing: 'रोपांचे अंतर: 4मी x 4मी किंवा 5मी x 3मी. चौरस किंवा आयताकार पद्धत.',
+                        organic: 'शेणखत 20-25 किग्रा/झाड, कडुलिंबाची खळी 2 किग्रा/झाड दरवर्षी',
+                        inorganic: 'NPK 625:250:250 ग्राम/झाड लहान रोपांमध्ये, वयानुसार वाढवा',
+                        machinery: 'ठिबक सिंचन, छाटणी कात्री, फवारणी यंत्र, तोडणी साधने'
+                    }
+                }
+            },
+            onion: {
+                icon: '🧅',
+                regions: ['western', 'marathwada'],
+                names: {
+                    en: 'Onion',
+                    hi: 'प्याज',
+                    mr: 'कांदा'
+                },
+                season: {
+                    en: 'Winter & Summer',
+                    hi: 'शीत और ग्रीष्म',
+                    mr: 'हिवाळा आणि उन्हाळा'
+                },
+                details: {
+                    en: {
+                        planting: 'Kharif: June-July, Rabi: November-December, Summer: January-February.',
+                        growing: '120-150 days to harvest. Requires well-drained fertile soil.',
+                        spacing: 'Row spacing: 15cm, Plant spacing: 10cm. Transplanting method preferred.',
+                        organic: 'FYM 25-30 tons/hectare, Compost 10-12 tons/hectare',
+                        inorganic: 'NPK 100:50:50 kg/ha, apply in 2-3 splits',
+                        machinery: 'Transplanter, Cultivator, Harvesting equipment, Storage facilities'
+                    },
+                    hi: {
+                        planting: 'खरीफ: जून-जुलाई, रबी: नवंबर-दिसंबर, गर्मी: जनवरी-फरवरी।',
+                        growing: 'कटाई में 120-150 दिन। उपजाऊ मिट्टी चाहिए।',
+                        spacing: 'कतार की दूरी: 15सेमी, पौधों की दूरी: 10सेमी। रोपाई विधि बेहतर।',
+                        organic: 'गोबर खाद 25-30 टन/हेक्टेयर, कम्पोस्ट 10-12 टन/हेक्टेयर',
+                        inorganic: 'NPK 100:50:50 किग्रा/हे, 2-3 बार में दें',
+                        machinery: 'रोपाई यंत्र, कल्टीवेटर, कटाई उपकरण, भंडारण सुविधा'
+                    },
+                    mr: {
+                        planting: 'खरीप: जून-जुलै, रब्बी: नोव्हेंबर-डिसेंबर, उन्हाळा: जानेवारी-फेब्रुवारी.',
+                        growing: 'कापणीस 120-150 दिवस. सुपीक माती आवश्यक.',
+                        spacing: 'ओळींचे अंतर: 15सेमी, रोपांचे अंतर: 10सेमी. रोपवाटिका पद्धत चांगली.',
+                        organic: 'शेणखत 25-30 टन/हेक्टर, कंपोस्ट 10-12 टन/हेक्टर',
+                        inorganic: 'NPK 100:50:50 किग्रा/हे, 2-3 वेळा द्या',
+                        machinery: 'रोपवाटिका यंत्र, कल्टिव्हेटर, कापणी उपकरणे, साठवण सुविधा'
+                    }
+                }
+            },
+            potato: {
+                icon: '🥔',
+                regions: ['western', 'marathwada'],
+                names: {
+                    en: 'Potato',
+                    hi: 'आलू',
+                    mr: 'बटाटा'
+                },
+                season: {
+                    en: 'Winter Crop',
+                    hi: 'शीत ऋतु फसल',
+                    mr: 'हिवाळी पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during October-November. Use certified seed potatoes.',
+                        growing: '90-120 days to harvest. Requires cool weather and well-drained soil.',
+                        spacing: 'Row spacing: 60cm, Plant spacing: 20cm. Ridge and furrow method.',
+                        organic: 'FYM 20-25 tons/hectare, Compost 8-10 tons/hectare',
+                        inorganic: 'NPK 120:80:80 kg/ha, apply in 2-3 splits',
+                        machinery: 'Potato planter, Cultivator, Harvester, Grading equipment'
+                    },
+                    hi: {
+                        planting: 'अक्टूबर-नवंबर में रोपण। प्रमाणित बीज आलू उपयोग करें।',
+                        growing: 'कटाई में 90-120 दिन। ठंडे मौसम और अच्छी जल निकासी चाहिए।',
+                        spacing: 'कतार की दूरी: 60सेमी, पौधों की दूरी: 20सेमी। मेड़-नाली विधि।',
+                        organic: 'गोबर खाद 20-25 टन/हेक्टेयर, कम्पोस्ट 8-10 टन/हेक्टेयर',
+                        inorganic: 'NPK 120:80:80 किग्रा/हे, 2-3 बार में दें',
+                        machinery: 'आलू रोपण यंत्र, कल्टीवेटर, हार्वेस्टर, ग्रेडिंग उपकरण'
+                    },
+                    mr: {
+                        planting: 'ऑक्टोबर-नोव्हेंबर मध्ये लागवड. प्रमाणित बियाणे बटाटा वापरा.',
+                        growing: 'कापणीस 90-120 दिवस. थंड हवामान आणि चांगला निचरा आवश्यक.',
+                        spacing: 'ओळींचे अंतर: 60सेमी, रोपांचे अंतर: 20सेमी. उंच-चर पद्धत.',
+                        organic: 'शेणखत 20-25 टन/हेक्टर, कंपोस्ट 8-10 टन/हेक्टर',
+                        inorganic: 'NPK 120:80:80 किग्रा/हे, 2-3 वेळा द्या',
+                        machinery: 'बटाटा लागवड यंत्र, कल्टिव्हेटर, हार्वेस्टर, वर्गीकरण उपकरणे'
+                    }
+                }
+            },
+            barley: {
+                icon: '🌾',
+                regions: ['marathwada', 'vidarbha'],
+                names: {
+                    en: 'Barley',
+                    hi: 'जौ',
+                    mr: 'जव'
+                },
+                season: {
+                    en: 'Winter Crop',
+                    hi: 'रबी फसल',
+                    mr: 'रब्बी पीक'
+                },
+                details: {
+                    en: {
+                        planting: 'Sow during November-December. Drought tolerant crop.',
+                        growing: '110-130 days to harvest. Grows well in light soils.',
+                        spacing: 'Row spacing: 22-25cm, Seed rate: 100kg/hectare.',
+                        organic: 'FYM 8-10 tons/hectare, Compost 4-5 tons/hectare',
+                        inorganic: 'NPK 60:30:30 kg/ha, apply nitrogen in 2 splits',
+                        machinery: 'Seed drill, Cultivator, Combine harvester, Thresher'
+                    },
+                    hi: {
+                        planting: 'नवंबर-दिसंबर में बुआई। सूखा सहनशील फसल।',
+                        growing: 'कटाई में 110-130 दिन। हल्की मिट्टी में अच्छी होती है।',
+                        spacing: 'कतार की दूरी: 22-25सेमी, बीज दर: 100किग्रा/हेक्टेयर।',
+                        organic: 'गोबर खाद 8-10 टन/हेक्टेयर, कम्पोस्ट 4-5 टन/हेक्टेयर',
+                        inorganic: 'NPK 60:30:30 किग्रा/हे, नाइट्रोजन 2 बार में दें',
+                        machinery: 'सीड ड्रिल, कल्टीवेटर, कंबाइन हार्वेस्टर, थ्रेशर'
+                    },
+                    mr: {
+                        planting: 'नोव्हेंबर-डिसेंबर मध्ये पेरणी. दुष्काळ सहनशील पीक.',
+                        growing: 'कापणीस 110-130 दिवस. हलक्या मातीत चांगले होते.',
+                        spacing: 'ओळींचे अंतर: 22-25सेमी, बियाणे दर: 100किग्रा/हेक्टर.',
+                        organic: 'शेणखत 8-10 टन/हेक्टर, कंपोस्ट 4-5 टन/हेक्टर',
+                        inorganic: 'NPK 60:30:30 किग्रा/हे, नायट्रोजन 2 वेळा द्या',
+                        machinery: 'सीड ड्रिल, कल्टिव्हेटर, कंबाईन हार्वेस्टर, मळणी यंत्र'
+                    }
+                }
+            },
+            coconut: {
+                icon: '🥥',
+                regions: ['konkan'],
+                names: {
+                    en: 'Coconut',
+                    hi: 'नारियल',
+                    mr: 'नारळ'
+                },
+                season: {
+                    en: 'Year-round planting',
+                    hi: 'साल भर रोपण',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Best planted during monsoon (June-September). Use 10-12 month old seedlings.',
+                        growing: '5-6 years to fruit bearing. Requires coastal sandy loam soil.',
+                        spacing: 'Plant spacing: 7.5m x 7.5m triangular system. Dig pits 1m x 1m x 1m.',
+                        organic: 'FYM 50kg/palm/year, Coir pith compost 25kg/palm/year',
+                        inorganic: 'NPK 1.3:0.5:2.0 kg/palm/year in 2-3 splits',
+                        machinery: 'Coconut climber, Dehusking tools, Copra dryer, Processing equipment'
+                    },
+                    hi: {
+                        planting: 'मानसून (जून-सितंबर) में रोपण सबसे अच्छा। 10-12 महीने के पौधे उपयोग करें।',
+                        growing: 'फल आने में 5-6 साल। तटीय बलुई दोमट मिट्टी चाहिए।',
+                        spacing: 'पौधों की दूरी: 7.5मी x 7.5मी त्रिकोणीय प्रणाली। 1मी x 1मी x 1मी गड्ढे खोदें।',
+                        organic: 'गोबर खाद 50किग्रा/पेड़/साल, कॉयर पिथ कम्पोस्ट 25किग्रा/पेड़/साल',
+                        inorganic: 'NPK 1.3:0.5:2.0 किग्रा/पेड़/साल 2-3 बार में',
+                        machinery: 'नारियल चढ़ने का यंत्र, छिलका उतारने के औजार, कोप्रा सुखाने का यंत्र, प्रसंस्करण उपकरण'
+                    },
+                    mr: {
+                        planting: 'पावसाळ्यात (जून-सप्टेंबर) लागवड चांगली. 10-12 महिन्यांची रोपे वापरा.',
+                        growing: 'फळ येण्यास 5-6 वर्षे. किनारपट्टीची वालुकामय दोमट माती आवश्यक.',
+                        spacing: 'रोपांचे अंतर: 7.5मी x 7.5मी त्रिकोणी पद्धत. 1मी x 1मी x 1मी खड्डे खोदा.',
+                        organic: 'शेणखत 50किग्रा/झाड/वर्ष, कॉयर पिथ कंपोस्ट 25किग्रा/झाड/वर्ष',
+                        inorganic: 'NPK 1.3:0.5:2.0 किग्रा/झाड/वर्ष 2-3 वेळा',
+                        machinery: 'नारळ चढणारे यंत्र, सालणी साधने, कोप्रा सुकवणी यंत्र, प्रक्रिया उपकरणे'
+                    }
+                }
+            },
+            alphonso: {
+                icon: '🥭',
+                regions: ['konkan'],
+                names: {
+                    en: 'Alphonso Mango',
+                    hi: 'अल्फांसो आम',
+                    mr: 'आंबा (हापूस)'
+                },
+                season: {
+                    en: 'Monsoon Planting',
+                    hi: 'मानसून रोपण',
+                    mr: 'पावसाळी लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during June-July (monsoon). Use grafted saplings for true-to-type fruit.',
+                        growing: '3-5 years to fruit bearing. Requires well-drained laterite soil.',
+                        spacing: 'Plant spacing: 10m x 10m square system. Dig pits 1m x 1m x 1m.',
+                        organic: 'FYM 25-30kg/tree/year, Neem cake 3-5kg/tree/year',
+                        inorganic: 'NPK 1:0.5:1.5 kg/tree/year for mature trees',
+                        machinery: 'Pruning tools, Sprayer, Harvesting equipment, Grading machines'
+                    },
+                    hi: {
+                        planting: 'जून-जुलाई (मानसून) में रोपण। असली किस्म के लिए कलमी पौधे उपयोग करें।',
+                        growing: 'फल आने में 3-5 साल। लेटराइट मिट्टी में अच्छी होती है।',
+                        spacing: 'पौधों की दूरी: 10मी x 10मी वर्गाकार प्रणाली। 1मी x 1मी x 1मी गड्ढे खोदें।',
+                        organic: 'गोबर खाद 25-30किग्रा/पेड़/साल, नीम खली 3-5किग्रा/पेड़/साल',
+                        inorganic: 'NPK 1:0.5:1.5 किग्रा/पेड़/साल परिपक्व पेड़ों के लिए',
+                        machinery: 'छंटाई के औजार, स्प्रेयर, तुड़ाई उपकरण, ग्रेडिंग मशीन'
+                    },
+                    mr: {
+                        planting: 'जून-जुलै (पावसाळा) मध्ये लागवड. खऱ्या जातीसाठी कलमी रोपे वापरा.',
+                        growing: 'फळ येण्यास 3-5 वर्षे. लॅटेराइट मातीत चांगले होते.',
+                        spacing: 'रोपांचे अंतर: 10मी x 10मी चौरस पद्धत. 1मी x 1मी x 1मी खड्डे खोदा.',
+                        organic: 'शेणखत 25-30किग्रा/झाड/वर्ष, कडुलिंबाची खळी 3-5किग्रा/झाड/वर्ष',
+                        inorganic: 'NPK 1:0.5:1.5 किग्रा/झाड/वर्ष प्रौढ झाडांसाठी',
+                        machinery: 'छाटणी साधने, फवारणी यंत्र, तोडणी उपकरणे, वर्गीकरण यंत्रे'
+                    }
+                }
+            },
+            mango: {
+                icon: '🥭',
+                regions: ['western', 'marathwada', 'vidarbha', 'konkan'],
+                names: {
+                    en: 'Mango',
+                    hi: 'आम',
+                    mr: 'आंबा'
+                },
+                season: {
+                    en: 'Monsoon Planting',
+                    hi: 'मानसून रोपण',
+                    mr: 'पावसाळी लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during June-August (monsoon). Use grafted plants for better varieties.',
+                        growing: '3-5 years to fruit bearing. Grows in various soil types with good drainage.',
+                        spacing: 'Plant spacing: 10m x 10m for large varieties, 8m x 8m for dwarf varieties.',
+                        organic: 'FYM 20-25kg/tree/year, Compost 10-15kg/tree/year',
+                        inorganic: 'NPK 1:0.5:1.2 kg/tree/year for bearing trees',
+                        machinery: 'Pruning shears, Sprayer, Harvesting poles, Processing equipment'
+                    },
+                    hi: {
+                        planting: 'जून-अगस्त (मानसून) में रोपण। बेहतर किस्मों के लिए कलमी पौधे उपयोग करें।',
+                        growing: 'फल आने में 3-5 साल। अच्छी जल निकासी वाली विभिन्न मिट्टी में होती है।',
+                        spacing: 'पौधों की दूरी: बड़ी किस्मों के लिए 10मी x 10मी, बौनी किस्मों के लिए 8मी x 8मी।',
+                        organic: 'गोबर खाद 20-25किग्रा/पेड़/साल, कम्पोस्ट 10-15किग्रा/पेड़/साल',
+                        inorganic: 'NPK 1:0.5:1.2 किग्रा/पेड़/साल फलदार पेड़ों के लिए',
+                        machinery: 'छंटाई कैंची, स्प्रेयर, तुड़ाई के डंडे, प्रसंस्करण उपकरण'
+                    },
+                    mr: {
+                        planting: 'जून-ऑगस्ट (पावसाळा) मध्ये लागवड. चांगल्या जातींसाठी कलमी रोपे वापरा.',
+                        growing: 'फळ येण्यास 3-5 वर्षे. चांगला निचरा असलेल्या विविध मातीत होते.',
+                        spacing: 'रोपांचे अंतर: मोठ्या जातींसाठी 10मी x 10मी, बटू जातींसाठी 8मी x 8मी.',
+                        organic: 'शेणखत 20-25किग्रा/झाड/वर्ष, कंपोस्ट 10-15किग्रा/झाड/वर्ष',
+                        inorganic: 'NPK 1:0.5:1.2 किग्रा/झाड/वर्ष फळदार झाडांसाठी',
+                        machinery: 'छाटणी कात्री, फवारणी यंत्र, तोडणीचे काठी, प्रक्रिया उपकरणे'
+                    }
+                }
+            },
+            cashewnut: {
+                icon: '🌰',
+                regions: ['konkan'],
+                names: {
+                    en: 'Cashew Nut',
+                    hi: 'काजू',
+                    mr: 'काजू'
+                },
+                season: {
+                    en: 'Monsoon Planting',
+                    hi: 'मानसून रोपण',
+                    mr: 'पावसाळी लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during June-July (monsoon). Use grafted plants or quality seedlings.',
+                        growing: '3-4 years to nut production. Thrives in coastal sandy soils.',
+                        spacing: 'Plant spacing: 7m x 7m square system. Suitable for hilly terrain.',
+                        organic: 'FYM 10-15kg/tree/year, Green manure crops in interspaces',
+                        inorganic: 'NPK 500:125:125 g/tree/year for young trees',
+                        machinery: 'Cashew processing unit, Roasting equipment, Shelling machines'
+                    },
+                    hi: {
+                        planting: 'जून-जुलाई (मानसून) में रोपण। कलमी पौधे या गुणवत्ता वाले पौधे उपयोग करें।',
+                        growing: 'काजू उत्पादन में 3-4 साल। तटीय बलुई मिट्टी में अच्छी होती है।',
+                        spacing: 'पौधों की दूरी: 7मी x 7मी वर्गाकार प्रणाली। पहाड़ी इलाकों के लिए उपयुक्त।',
+                        organic: 'गोबर खाद 10-15किग्रा/पेड़/साल, बीच में हरी खाद की फसलें',
+                        inorganic: 'NPK 500:125:125 ग्राम/पेड़/साल छोटे पेड़ों के लिए',
+                        machinery: 'काजू प्रसंस्करण इकाई, भूनने का उपकरण, छिलका उतारने की मशीन'
+                    },
+                    mr: {
+                        planting: 'जून-जुलै (पावसाळा) मध्ये लागवड. कलमी रोपे किंवा दर्जेदार रोपे वापरा.',
+                        growing: 'काजू उत्पादनास 3-4 वर्षे. किनारपट्टीच्या वालुकामय मातीत चांगले होते.',
+                        spacing: 'रोपांचे अंतर: 7मी x 7मी चौरस पद्धत. डोंगराळ भागासाठी योग्य.',
+                        organic: 'शेणखत 10-15किग्रा/झाड/वर्ष, मधल्या जागेत हिरवी खत पिके',
+                        inorganic: 'NPK 500:125:125 ग्राम/झाड/वर्ष लहान झाडांसाठी',
+                        machinery: 'काजू प्रक्रिया युनिट, भाजणी उपकरणे, सालणी यंत्रे'
+                    }
+                }
+            },
+            betelleaf: {
+                icon: '🍃',
+                regions: ['konkan', 'western'],
+                names: {
+                    en: 'Betel Leaf',
+                    hi: 'पान',
+                    mr: 'पान'
+                },
+                season: {
+                    en: 'Year-round cultivation',
+                    hi: 'साल भर खेती',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during monsoon (June-September). Use vine cuttings with 2-3 nodes.',
+                        growing: '6-8 months to first harvest. Requires shade and high humidity.',
+                        spacing: 'Plant spacing: 15cm x 15cm. Grown under pandal system with 75% shade.',
+                        organic: 'FYM 20-25 tons/hectare, Vermicompost 5-8 tons/hectare',
+                        inorganic: 'NPK 200:100:200 kg/ha applied in multiple small doses',
+                        machinery: 'Shade net, Sprinkler system, Harvesting baskets, Grading equipment'
+                    },
+                    hi: {
+                        planting: 'मानसून (जून-सितंबर) में रोपण। 2-3 गांठों वाली बेल की कटिंग उपयोग करें।',
+                        growing: 'पहली कटाई में 6-8 महीने। छाया और अधिक नमी चाहिए।',
+                        spacing: 'पौधों की दूरी: 15सेमी x 15सेमी। 75% छाया वाली पंडाल प्रणाली में उगाई जाती है।',
+                        organic: 'गोबर खाद 20-25 टन/हेक्टेयर, वर्मी कम्पोस्ट 5-8 टन/हेक्टेयर',
+                        inorganic: 'NPK 200:100:200 किग्रा/हे कई छोटी खुराकों में',
+                        machinery: 'छाया जाल, स्प्रिंकलर सिस्टम, तुड़ाई टोकरी, ग्रेडिंग उपकरण'
+                    },
+                    mr: {
+                        planting: 'पावसाळ्यात (जून-सप्टेंबर) लागवड. 2-3 पर्व असलेल्या वेलीच्या कलमा वापरा.',
+                        growing: 'पहिल्या कापणीस 6-8 महिने. सावली आणि जास्त ओलावा आवश्यक.',
+                        spacing: 'रोपांचे अंतर: 15सेमी x 15सेमी. 75% सावली असलेल्या पंडाल पद्धतीत वाढवले जाते.',
+                        organic: 'शेणखत 20-25 टन/हेक्टर, कृमिखत 5-8 टन/हेक्टर',
+                        inorganic: 'NPK 200:100:200 किग्रा/हे अनेक लहान डोसमध्ये',
+                        machinery: 'सावलीचे जाळे, फवारणी यंत्रणा, तोडणी टोपल्या, वर्गीकरण उपकरणे'
+                    }
+                }
+            },
+            banana: {
+                icon: '🍌',
+                regions: ['western', 'marathwada', 'konkan'],
+                names: {
+                    en: 'Banana',
+                    hi: 'केला',
+                    mr: 'केळी'
+                },
+                season: {
+                    en: 'Year-round planting',
+                    hi: 'साल भर रोपण',
+                    mr: 'वर्षभर लागवड'
+                },
+                details: {
+                    en: {
+                        planting: 'Plant during February-March or June-July. Use tissue culture plants for disease-free crop.',
+                        growing: '12-15 months to harvest. Requires deep, fertile, well-drained soil.',
+                        spacing: 'Plant spacing: 2m x 2m or 1.8m x 1.8m. High density planting possible.',
+                        organic: 'FYM 10-15kg/plant, Vermicompost 5kg/plant, Green manure',
+                        inorganic: 'NPK 200:60:200 g/plant/month during active growth',
+                        machinery: 'Drip irrigation, Mulching material, Harvesting tools, Bunch covers'
+                    },
+                    hi: {
+                        planting: 'फरवरी-मार्च या जून-जुलाई में रोपण। रोग मुक्त फसल के लिए टिश्यू कल्चर पौधे उपयोग करें।',
+                        growing: 'कटाई में 12-15 महीने। गहरी, उपजाऊ, अच्छी जल निकासी वाली मिट्टी चाहिए।',
+                        spacing: 'पौधों की दूरी: 2मी x 2मी या 1.8मी x 1.8मी। घनी रोपाई संभव।',
+                        organic: 'गोबर खाद 10-15किग्रा/पौधा, वर्मी कम्पोस्ट 5किग्रा/पौधा, हरी खाद',
+                        inorganic: 'NPK 200:60:200 ग्राम/पौधा/महीना सक्रिय वृद्धि के दौरान',
+                        machinery: 'ड्रिप सिंचाई, मल्चिंग सामग्री, तुड़ाई के औजार, गुच्छा कवर'
+                    },
+                    mr: {
+                        planting: 'फेब्रुवारी-मार्च किंवा जून-जुलै मध्ये लागवड. रोगमुक्त पिकासाठी टिश्यू कल्चर रोपे वापरा.',
+                        growing: 'कापणीस 12-15 महिने. खोल, सुपीक, चांगला निचरा असलेली माती आवश्यक.',
+                        spacing: 'रोपांचे अंतर: 2मी x 2मी किंवा 1.8मी x 1.8मी. दाट लागवड शक्य.',
+                        organic: 'शेणखत 10-15किग्रा/रोप, कृमिखत 5किग्रा/रोप, हिरवी खत',
+                        inorganic: 'NPK 200:60:200 ग्राम/रोप/महिना सक्रिय वाढीच्या काळात',
+                        machinery: 'ठिबक सिंचन, आच्छादन साहित्य, तोडणी साधने, घड आवरण'
+                    }
+                }
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayCrops();
+        }
+
+        function filterByRegion(region) {
+            currentRegion = region;
+            document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayCrops();
+        }
+
+        function displayCrops() {
+            const grid = document.getElementById('cropsGrid');
+            grid.innerHTML = '';
+
+            Object.keys(cropData).forEach(cropKey => {
+                const crop = cropData[cropKey];
+                
+                if (currentRegion === 'all' || crop.regions.includes(currentRegion)) {
+                    const cropCard = document.createElement('div');
+                    cropCard.className = 'crop-card';
+                    cropCard.onclick = () => openModal(cropKey);
+                    
+                    cropCard.innerHTML = `
+                        <div class="crop-icon">${crop.icon}</div>
+                        <div class="crop-name">${crop.names[currentLanguage]}</div>
+                        <div class="crop-season">${crop.season[currentLanguage]}</div>
+                    `;
+                    
+                    grid.appendChild(cropCard);
+                }
+            });
+        }
+
+        function openModal(cropKey) {
+            const crop = cropData[cropKey];
+            const modal = document.getElementById('cropModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = crop.names[currentLanguage];
+            modalIcon.textContent = crop.icon;
+
+            const details = crop.details[currentLanguage];
+            const labels = {
+                en: {
+                    planting: 'Planting Season & Technique',
+                    growing: 'Growing Time & Soil',
+                    spacing: 'Planting Layout & Spacing',
+                    organic: 'Organic Fertilizers',
+                    inorganic: 'Inorganic Fertilizers',
+                    machinery: 'Required Machinery'
+                },
+                hi: {
+                    planting: 'रोपण का मौसम और तकनीक',
+                    growing: 'बढ़ने का समय और मिट्टी',
+                    spacing: 'रोपण लेआउट और दूरी',
+                    organic: 'जैविक उर्वरक',
+                    inorganic: 'रासायनिक उर्वरक',
+                    machinery: 'आवश्यक मशीनरी'
+                },
+                mr: {
+                    planting: 'लागवडीचा हंगाम आणि तंत्र',
+                    growing: 'वाढीचा काळ आणि माती',
+                    spacing: 'लागवड मांडणी आणि अंतर',
+                    organic: 'सेंद्रिय खते',
+                    inorganic: 'अजैविक खते',
+                    machinery: 'आवश्यक यंत्रसामग्री'
+                }
+            };
+
+            modalBody.innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].planting}</div>
+                    <div class="detail-content">${details.planting}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].growing}</div>
+                    <div class="detail-content">${details.growing}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].spacing}</div>
+                    <div class="detail-content">${details.spacing}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].organic}</div>
+                    <div class="detail-content fertilizer-type">${details.organic}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].inorganic}</div>
+                    <div class="detail-content fertilizer-type">${details.inorganic}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">${labels[currentLanguage].machinery}</div>
+                    <div class="detail-content">
+                        ${details.machinery.split(', ').map(item => `<span class="machinery-item">${item}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('cropModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('cropModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize the app
+        displayCrops();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9843444107e74010',t:'MTc1ODcyNzIzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
